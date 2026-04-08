@@ -1,0 +1,98 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Fields: uid, email, displayName, photoURL, role (admin|manager|staff), createdAt
+    //
+    // Collection: products
+    // Fields: name, description, category, price, stock, imageURL, sku, supplierId, createdAt, updatedAt
+    //
+    // Collection: orders
+    // Fields: customerId, customerName, items (array), total, status, staffId, createdAt
+    //
+    // Collection: customers
+    // Fields: name, email, phone, totalSpent, orderCount, createdAt
+    //
+    // Collection: suppliers
+    // Fields: name, contactPerson, email, phone
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && (
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+        (request.auth.token.email == "pouka.sami05@gmail.com" && request.auth.token.email_verified == true)
+      );
+    }
+
+    function isManager() {
+      return isAuthenticated() && (
+        isAdmin() || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'manager'
+      );
+    }
+
+    function isStaff() {
+      return isAuthenticated() && (
+        isManager() || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'staff'
+      );
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isStaff();
+      allow create: if isAuthenticated() && (isOwner(userId) || isAdmin()) && 
+                    hasOnlyAllowedFields(['uid', 'email', 'displayName', 'photoURL', 'role', 'createdAt']) &&
+                    (request.resource.data.role == 'staff' || isAdmin());
+      allow update: if isAuthenticated() && (isOwner(userId) || isAdmin()) &&
+                    (request.resource.data.role == resource.data.role || isAdmin());
+    }
+
+    match /products/{productId} {
+      allow read: if isStaff();
+      allow write: if isManager();
+    }
+
+    match /orders/{orderId} {
+      allow read: if isStaff();
+      allow create: if isStaff();
+      allow update, delete: if isManager();
+    }
+
+    match /customers/{customerId} {
+      allow read: if isStaff();
+      allow write: if isStaff();
+    }
+
+    match /suppliers/{supplierId} {
+      allow read: if isStaff();
+      allow write: if isManager();
+    }
+  }
+}

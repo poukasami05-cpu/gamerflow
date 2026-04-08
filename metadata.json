@@ -1,0 +1,8 @@
+{
+  "name": "GamerFlow",
+  "description": "The unified engine for high-performance gaming commerce. Manage global tenants with B2B precision or launch immersive B2C storefronts.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}

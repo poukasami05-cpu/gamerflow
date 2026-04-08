@@ -1,0 +1,117 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  
+  /* SaaS Palette */
+  --color-saas-navy: #0A0F1E;
+  --color-saas-indigo: #6366F1;
+  --color-saas-white: #F1F5F9;
+  
+  /* Gaming Palette */
+  --color-game-black: #080B14;
+  --color-game-magenta: #E040FB;
+  --color-game-cyan: #00E5FF;
+  --color-game-amber: #FFB300;
+
+  /* Base Theme (Light Mode) */
+  --color-background: #F8FAFC;
+  --color-foreground: #0F172A;
+  --color-card: #FFFFFF;
+  --color-card-foreground: #0F172A;
+  --color-popover: #FFFFFF;
+  --color-popover-foreground: #0F172A;
+  --color-primary: #6366F1;
+  --color-primary-foreground: #FFFFFF;
+  --color-secondary: #F1F5F9;
+  --color-secondary-foreground: #0F172A;
+  --color-muted: #F1F5F9;
+  --color-muted-foreground: #64748B;
+  --color-accent: #E040FB;
+  --color-accent-foreground: #FFFFFF;
+  --color-destructive: #EF4444;
+  --color-border: #E2E8F0;
+  --color-input: #F1F5F9;
+  --color-ring: #6366F1;
+  --radius: 0.75rem;
+}
+
+@custom-variant dark (&:is(.dark *));
+
+:is(.dark *) {
+  --color-background: #050505;
+  --color-foreground: #F1F5F9;
+  --color-card: #0A0F1E;
+  --color-card-foreground: #F1F5F9;
+  --color-popover: #0A0F1E;
+  --color-popover-foreground: #F1F5F9;
+  --color-primary: #6366F1;
+  --color-primary-foreground: #FFFFFF;
+  --color-secondary: #080B14;
+  --color-secondary-foreground: #F1F5F9;
+  --color-muted: #1E293B;
+  --color-muted-foreground: #94A3B8;
+  --color-accent: #E040FB;
+  --color-accent-foreground: #FFFFFF;
+  --color-destructive: #EF4444;
+  --color-border: rgba(255, 255, 255, 0.1);
+  --color-input: rgba(255, 255, 255, 0.05);
+  --color-ring: #6366F1;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-saas-indigo/30;
+  }
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans scroll-smooth;
+  }
+}
+
+@layer utilities {
+  .glass {
+    @apply bg-white/5 backdrop-blur-xl border border-white/10;
+  }
+  
+  .glass-dark {
+    @apply bg-black/40 backdrop-blur-2xl border border-white/5;
+  }
+  
+  .neon-indigo {
+    @apply shadow-[0_0_20px_rgba(99,102,241,0.3)] border-saas-indigo/50;
+  }
+  
+  .neon-magenta {
+    @apply shadow-[0_0_20px_rgba(224,64,251,0.3)] border-game-magenta/50;
+  }
+  
+  .text-glow-indigo {
+    text-shadow: 0 0 15px rgba(99,102,241,0.5);
+  }
+  
+  .text-glow-magenta {
+    text-shadow: 0 0 15px rgba(224,64,251,0.5);
+  }
+
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .animate-pulse-slow {
+    animation: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+  }
+}
